@@ -24,15 +24,32 @@ if __name__ == '__main__':
     util.runServer(__server__)
 ```
 
+
+#### Setting decorator
+
 The `@setting` decorator takes up to four arguments:
 
 - The first positional argument is the setting ID number. These must be unique across all settings in a single server. The actual numbers don't matter, they're there so that requests coming in can be routed to the right setting.
 
 - An optional second argument which is a string specifying this setting's name. If this argument is omitted then the name of the setting is inferred from the python function name.
 
-- Any number of keyword arguments with default values specifying that argument's type tag. For arguments which must be of a specific single type, the default can be a string, e.g. `arg='s'`, or `arg='w'`, or `arg='*v[Hz]'`, etc. You can instead give a list of type tags if handling more than one type is supported by the code. For example, if we accept either a string or an int we write `arg=['s', 'i']`.
+- Any number of keyword arguments with default values specifying that argument's type tag. For arguments which must be of a specific single type, the default can be a string, e.g. `arg='s'`, or `arg='w'`, or `arg='*v[Hz]'`, etc. If the argument supports multiple LabRAD types, you can instead give a list of type tags. For example, if we accept either a string or an int we write `arg=['s', 'i']`.
 
 - A keyword argument `returns` which specifies the type tag (or list of possible type tags) of the returned data.
+
+
+Here is an example of a `cd` (change directory) command for the registry:
+```python
+    @setting(10, 'cd', path=['s', '*s', 'w'], returns='*s') # 'cd' is optional and redundant
+    def chdir(self, c, path=None):  # Path can also be unspecified.
+        '''Code goes here'''
+```
+This setting will be called `cd` on the LabRAD system.
+The `path` can be given as a string, list of strings, or unsigned integer.
+The settings returns a list of strings.
+Note that in the python function the `path` argument defaults to `None`.
+This means that the argument can actually be omitted, in which case it will take the default value `None` in the python code.
+
 
 #### Servers acting as clients
 
@@ -48,16 +65,7 @@ Many servers need to make requests to other servers.  Each server has a 'client'
 ```
 
 Notice that servers always make asynchronous requests, so we must use yield to get the value of the Deferred.  We then must use returnValue to send the result back, just as if this were an inlineCallbacks method.
-#### Setting decorator
 
-The setting decorator takes a number of options.  The first, required option is the setting ID number.  The only requirement is that this must be a positive integer, and it must be unique within the server.  The second option is optional, and is the name of the setting to be advertized to the manager.  If left off, the name will be derived from the function name.  The remaining keyword options are the argument names and types, with the 'returns' keyword argument specifying the return type:
-
-```python
-    @setting(10, 'cd', path=['s', '*s', 'w'], returns='*s') # 'cd' is optional and redundant
-    def chdir(self, c, path=None):  # Path can also be unspecified.
-        '''Code goes here'''
-```
-Type tags can be specified as a string or a list of strings.  The setting decorator will inspect the method signature for default arguments, in which case it will generate additional type tags allowing the argument to be missing.
 
 #### Contexts
 
