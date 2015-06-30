@@ -23,6 +23,17 @@ if __name__ == '__main__':
     from labrad import util
     util.runServer(__server__)
 ```
+
+The `@setting` decorator takes up to four arguments:
+
+- The first positional argument is the setting ID number. These must be unique across all settings in a single server. The actual numbers don't matter, they're there so that requests coming in can be routed to the right setting.
+
+- An optional second argument which is a string specifying this setting's name. If this argument is omitted then the name of the setting is inferred from the python function name.
+
+- Any number of keyword arguments with default values specifying that argument's type tag. For arguments which must be of a specific single type, the default can be a string, e.g. `arg='s'`, or `arg='w'`, or `arg='*v[Hz]'`, etc. You can instead give a list of type tags if handling more than one type is supported by the code. For example, if we accept either a string or an int we write `arg=['s', 'i']`.
+
+- A keyword argument `returns` which specifies the type tag (or list of possible type tags) of the returned data.
+
 #### Servers acting as clients
 
 Many servers need to make requests to other servers.  Each server has a 'client' object for this purpose:
