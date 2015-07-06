@@ -33,7 +33,7 @@ The `@setting` decorator takes up to four arguments:
 
 - An optional second argument which is a string specifying this setting's name. If this argument is omitted then the name of the setting is inferred from the python function name.
 
-- Any number of keyword arguments with default values specifying that argument's type tag. For arguments which must be of a specific single type, the default can be a string, e.g. `arg='s'`, or `arg='w'`, or `arg='*v[Hz]'`, etc. If the argument supports multiple LabRAD types, you can instead give a list of type tags. For example, if we accept either a string or an int we write `arg=['s', 'i']`.
+- Any number of keyword arguments with default values specifying that argument's type tag. For arguments which must be of a specific single type, the default can be a string, e.g. `arg='s'`, or `arg='w'`, or `arg='*v[Hz]'`, etc. If the argument supports multiple LabRAD [types](https://github.com/labrad/pylabrad/wiki/python----wire-type-conversion-rules), you can instead give a list of type tags. For example, if we accept either a string or an int we write `arg=['s', 'i']`.
 
 - A keyword argument `returns` which specifies the type tag (or list of possible type tags) of the returned data.
 
@@ -83,4 +83,3 @@ class SignalTestServer(LabradServer):
     @setting(10, message='s')
     def notify_clients(self, c, message):
         self.onNotification(message)  # send the message to all listening clients
-
