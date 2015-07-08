@@ -7,7 +7,7 @@ cxn = labrad.connect()
 
 #### Direct interface with a server
 ```python
-myServer = cxn.my_server
+my_server = cxn.my_server
 result = my_server.foo(args)
 ```
 
