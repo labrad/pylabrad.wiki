@@ -43,7 +43,7 @@ result_future = p.send(wait=False) # This is not a blocking call
 # Once this call completes, we will be able to do
 # result['foo'] to retrieve the result of our request.
 result = result_future.wait()
-print("result of foo is: ", result['foo']
+print("result of foo is: ", result['foo'])
 ```
 
 ### Making connections in scripts
