@@ -1,6 +1,12 @@
-#### Direct interface with a server
+### Way of making requests
+
+In the following examples we assume that a connection object has been constructed via
 ```python
 cxn = labrad.connect()
+```
+
+#### Direct interface with a server
+```python
 myServer = cxn.my_server
 result = my_server.foo(args)
 ```
@@ -40,7 +46,63 @@ result = result_future.wait()
 print("result of foo is: ", result['foo']
 ```
 
-#### Contexts
+### Making connections in scripts
+
+Suppose we write a script like this
+```python
+# myscript.py
+
+cxn = labrad.connect()
+result = cxn.myserver.do_something()
+...
+another_result = cxn.myserver.do_something_else()
+```
+
+If we run the script from a python interactive shell like this
+
+    >>> run myscript.py
+
+then we make a new labrad connection every time we run the script.
+This will pile up lots of connections lead to problems.
+There are two alternatives, each of which is better.
+
+#### Pass a connection into a function
+
+Instead of making a runnable script we wrap up the code we want into a function
+
+```python
+# mymodule.py
+
+def my_function(cxn)
+    cxn.myserver.do_something()
+    ...
+    result = cxn.myserver.do_something_else()
+    return result
+```
+
+and then from the interactive shell we do this
+
+    >>> import mymodule
+    >>> cxn = labrad.connect()
+    >>> result = mymodule.my_function(cxn)
+
+This way, you only ever make a single connection.
+For convenience the `cxn = labrad.connect()` call can be in a python startup script which runs once when you fire up your python shell.
+
+#### Use context management
+
+```python
+# myscript.py
+
+with labrad.connect() as cxn:
+    <code>
+```
+
+The `with` statement ensures that when the `with` block ends, the connection's close method is automatically run, even if there was an exception inside the block.
+This way, no matter how many times you run the script the connections always close by the time the script ends.
+
+
+### Contexts
 
 Each labrad request happens within a specific context.  Servers use that context to store specific information about the client such as their current working directory  (datavault, registry) or the currently selected GPIB device (any GPIB device server).  Each client gets its own default context, which is normally all you need.  To get a new context (for instance to avoid trampling over the working directory, or for keeping pipelined requests to the qubit sequencer separate):
 
