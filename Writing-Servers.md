@@ -50,6 +50,46 @@ The settings returns a list of strings.
 Note that in the python function the `path` argument defaults to `None`.
 This means that the argument can actually be omitted, in which case it will take the default value `None` in the python code.
 
+Based on the information included in the setting decorator, pylabrad assembles metadata to send to the manager when registering the setting.
+To make this metadata as informative as possible, it includes comments in the registered accepted type patterns which include the parameter names as well as information about parameters which will get default values.
+As an example, if we have a setting like:
+
+```python
+@setting(1, foo='s', bar='i', baz='t')
+def blah(self, c, foo, bar, baz=None):
+    """Blah blah blah"""
+    ...
+```
+
+Then pylabrad will include the docstring `"Blah blah blah"` as the setting doc and will tell the manager that the accepted types are `(s{foo}, i{bar}, t{baz})` and `(s{foo}, i{bar}): default: baz=None`.
+pylabrad tries to make these accepted types as informative as possible without our having to do too much beyond just writing a python method and decorating it with the `@setting` decorator, but it helps to know a bit about how this works to make the documentation sensible.
+
+Note that in the setting decorator we give a tag for each parameter, but the full accepted type combines all the parameter types into a cluster. This means that if we include comments in the individual tags we specify for the parameters, the comments may be lost when pylabrad tries to assemble the full accepted type for the setting. If there is only one parameter, we don't have to combine these tags, so the comments can get through:
+
+```python
+# bad; when we make the combined tag (i{a}, s{b}) we lose the trailing comments
+@setting(1, a='i: a really important integer', b='s: an important string')
+def not_good(self, c, a, b):
+    """my setting"""
+
+# meh; since there's only one parameter, the tag we give for accepted types is all there is
+@setting(2, a='i: a really important integer)
+def ok_i_guess(self, c, a):
+    """another setting"""
+```
+
+Keeping this straight is tricky. The recommended way to handle this is a follows:
+
+* In the setting decorator just write bare type tags.
+If there are multiple parameters, pylabrad will add comments with the parameter names to the accepted types.
+
+* Explain different parameter types in detail in the function docstring.
+This text will be visible to other labrad clients, and you can talk about what the parameters mean without worrying about this text getting lost due to some magic.
+
+* Note that docstrings on remotely-accessible settings are visible to the world, so you should describe the interface to the method and what it does, but it doesn't make much sense to discuss internal implementation details.
+Those can go in comments after the docstring.
+This applies to other python code as well, but it's worth remembering here in particular, because presumably the clients of your server really don't care how it does its job, just that it does so.
+
 
 #### Servers acting as clients
 
