@@ -27,28 +27,47 @@ if __name__ == '__main__':
 
 #### Setting decorator
 
-The `@setting` decorator takes up to four arguments:
+The `@setting` decorator takes several arguments:
 
 - The first positional argument is the setting ID number. These must be unique across all settings in a single server. The actual numbers don't matter, they're there so that requests coming in can be routed to the right setting.
 
 - An optional second argument which is a string specifying this setting's name. If this argument is omitted then the name of the setting is inferred from the python function name.
 
-- Any number of keyword arguments with default values specifying that argument's type tag. For arguments which must be of a specific single type, the default can be a string, e.g. `arg='s'`, or `arg='w'`, or `arg='*v[Hz]'`, etc. If the argument supports multiple LabRAD [types](https://github.com/labrad/pylabrad/wiki/python----wire-type-conversion-rules), you can instead give a list of type tags. For example, if we accept either a string or an int we write `arg=['s', 'i']`.
+- Any number of keyword arguments whose names match the parameter names of the method being decorated. The values passed to these keyword arguments can be a string or list of strings specifying the labrad types that are allowed for that parameter. For example, if parameter `foo` must be a string, then you would pass `foo='s'` to the `@setting` decorator. If the parameter `foo` can accept multiple types, say a string or an int, then you would pass a list of type tags: `foo=['s', 'i']`. If no types are specified in this way, then we will accept any labrad type for that parameter.
 
 - A keyword argument `returns` which specifies the type tag (or list of possible type tags) of the returned data.
 
 
 Here is an example of a `cd` (change directory) command for the registry:
 ```python
-    @setting(10, 'cd', path=['s', '*s', 'w'], returns='*s') # 'cd' is optional and redundant
-    def chdir(self, c, path=None):  # Path can also be unspecified.
+    @setting(10, 'cd', path=['s', '*s', 'w'], returns='*s')
+    def chdir(self, c, path=None):  # Path can also be omitted.
         '''Code goes here'''
 ```
 This setting will be called `cd` on the LabRAD system.
 The `path` can be given as a string, list of strings, or unsigned integer.
-The settings returns a list of strings.
-Note that in the python function the `path` argument defaults to `None`.
+The setting returns a list of strings.
+
+##### Parameters with default values
+
+Note that in the previous example, the `path` argument to the `chdir` defaults to `None`.
 This means that the argument can actually be omitted, in which case it will take the default value `None` in the python code.
+In this latter, we might be tempted to add `'_'` to the list of accepted types for the `path` parameter, but it is best not to do this and just let pylabrad recognize that the param can be omitted because it has a default value.
+
+The reason for not including `'_'` in the list of accepted types for a parameter becomes more clear when we consider a setting with more than one parameter. In labrad as it currently stands, multiple arguments are acutally passed as a cluster, but clusters cannot contain `None` as members. So, suppose you had three string arguments to a setting, the latter two of which have default values:
+```python
+@setting(1, a='s', b='s', c='s')
+def get(self, ctx, a, b=None, c='test'):
+    pass
+```
+In principle we'd like to be able to omit any combination of parameters with default values, for example by passing data of type `(ss_)` or `(s_s)`, but those are not valid data, so it is not really correct to say that `b` or `c` accept `'_'` as input. However, because there are default values defined in python, the decorator will detect that and allow `(ss)` or just `s` as accepted types for the _entire setting_. When it gets one of these it unpacks them to the appropriate number of params and the rest get the python defaults.
+
+So, if you have default values, don't add `'_'` as an accepted labrad type for that parameter; the `@setting` decorator will generate accepted types with various numbers of trailing params omitted (while this would work for a single parameter, we suggest not doing it, just to keep things consistent). When you call a setting with default args, you can drop the last param, or both of the last two, or in general all of the last `k`, but you can't pick and choose like with regular python named args and default values.
+
+(This restriction on not allowing `None` inside a cluster may be relaxed in labrad 2, which would make the calling conventions more flexible.
+In particular, it would be possible to specify any subset of params with default values.)
+
+##### Setting Metadata
 
 Based on the information included in the setting decorator, pylabrad assembles metadata to send to the manager when registering the setting.
 To make this metadata as informative as possible, it includes comments in the registered accepted type patterns which include the parameter names as well as information about parameters which will get default values.
