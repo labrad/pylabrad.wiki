@@ -5,6 +5,8 @@ LabRAD data is specified by type tags that specify the binary format and interpr
 | b               | True/False       | Boolean value |
 | i               | int              | 32 bit signed integer |
 | w               | long             | 32 bit unsigned integer |
+| s               | str              | ASCII string.  Eventually will be UTF-8 text (****)|
+| y               | str / bytes      | 8 bit binary string (****)|
 | v[unit]         | Value(x, 'unit') | Real number with physical units |
 | v[]             | float            | Dimensionless real / floating point value |
 | c[unit]         | Complex(a+1j*b, 'unit') | Complex number with physical units |
@@ -23,3 +25,5 @@ LabRAD data is specified by type tags that specify the binary format and interpr
 (**) ? is an incomplete data type.  LabRAD servers can advertise ? to indicate they accept or return any type of labrad data, but it is always replaced with a concrete data type when transmitted over the wire.
 
 (***) v and c have two separate uses.  One is as a type pattern for server settings, where it means "this setting accepts values in any possible units."  The other is in the wire protocol.  If 'v' data is transmitted over the wire to a settings with a v[unit] type tag, the manager will 'convert' the data to the specified units.  This use is deprecated and will be eventually removed.
+
+(****) Currently, labrad only supports strings (type tag: s) composed of 8-bit bytes, equivalent to a python 2.7 'str' type.  Since the majority use case for this type tag is text, future versions of labrad will use 's' to represent a unicode string (with a UTF-8 wire format).  Raw bytes (used for passing blocks of arbitrary data) will be type 'y'.  This is much like how python 3 handles strings.
