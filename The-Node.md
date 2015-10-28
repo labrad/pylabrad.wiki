@@ -11,6 +11,12 @@ The node is implemented as an executable python package. As long as the `labrad`
 
 where `-m` means "execute a module" and `labrad.node` is the package name. (Note that either installing pylabrad with `setup.py` or putting the `pylabrad` checkout folder in your pythonpath is sufficient.) The node runs continually and attempts to reconnect to the manager whenever the connection is lost.
 
+To see documentation about the command line options available to configure the node, you can invoke it with the `--help` option:
+
+    python -m labrad.node --help
+
+For example, you can configure the TLS policy with the `--tls` command line argument (or, equivalently, the environment variable `LABRAD_TLS`). Passing `--tls=off` will disable TLS entirely, which will be necessary when connecting to legacy managers that do not support TLS.
+
 ## Using the Node
 
 Each node has a name which can be set at the command line with the `--name` option or through the `LABRADNODE` environment variable. If neither of those is provided, it will use the system's hostname.
