@@ -5,7 +5,7 @@ See the docstring for detailed documentation and requirements (including e.g. re
 
 ## Running the Node
 
-The node is implemented as an executable python package. As long as the `labrad` package is in your pythonpath, you can run the plugin like this:
+The node is implemented as an executable python package. As long as the `labrad` package is in your pythonpath, you can run the node like this:
 
     python -m labrad.node
 
