@@ -7,6 +7,6 @@ The default parameters used by pylabrad to connect to the labrad manager are def
 | LABRADPASSWORD | None | Password to use for connecting to the manager. By default, user will be prompted for a password. |
 | LABRAD_TLS | "starttls" | Transport Level Security (TLS) mode to use for securing connections to the manager. Defaults to "off" instead if TLS is not supported by your version of twisted. |
 | LABRAD_TLS_PORT | 7643 | TCP port to use when connecting to the labrad manager with a connection initially secured by TLS. |
-| LABRADNODE | <hostname> | Used by the [`node server`](https://github.com/labrad/pylabrad/blob/master/labrad/node/__init__.py) as the name of the labrad node running on this machine. Defaults to the hostname as given by calling [`socket.gethostname`](https://docs.python.org/2/library/socket.html#socket.gethostname). |
+| LABRADNODE | <hostname> | Used by the [`node server`](https://github.com/labrad/pylabrad/blob/master/labrad/node/__init__.py) as the name of the labrad node running on this machine. Defaults to the hostname returned by [`socket.gethostname`](https://docs.python.org/2/library/socket.html#socket.gethostname). |
 
 See [`labrad.constants.check_tls_mode`](https://github.com/labrad/pylabrad/blob/master/labrad/constants.py#L27) for more details about available TLS modes.
