@@ -4,11 +4,11 @@ pylabrad is a python package to provide an interface to the LabRAD system, a rem
 
 ## Required Packages
 
-To get started with pylabrad, you'll first need to install some software:
+To get started with pylabrad, you'll first need to install some software. The most current list (with versions) can be found in requirements.txt.
 
-1. **Python** version 2.7 or greater (Stay tuned for Python 3.x support). Python is, in our opinion, one of the best programming languages out there. It's easy to learn and easy to use, and helps you get more done faster.
-1. **Twisted** version 2.5 or greater. Download it [here](https://twistedmatrix.com/trac/). Twisted is a networking framework for python that we use to handle all the low-level networking stuff for pylabrad.
-1. **pylabrad**. Install from source, or use pip to get it from PyPI.
+1. **Python** version 2.7.x (Stay tuned for Python 3.x support). Python is, in our opinion, one of the best programming languages out there. It's easy to learn and easy to use, and helps you get more done faster.
+1. **Twisted** version 14.0 or greater. Download it [here](https://twistedmatrix.com/trac/). Twisted is a networking framework for python that we use to handle all the low-level networking stuff for pylabrad.
+1. **pylabrad**. Use pip to get it from PyPI along with all the other dependencies. If instead installing from the source, make sure to check the list of other dependencies in requirements.txt.
 
 ## Python Add-ons
 
