@@ -37,7 +37,7 @@ The `@setting` decorator takes several arguments:
 
 - A keyword argument `returns` which specifies the type tag (or list of possible type tags) of the returned data.
 
-- A keyword argument `unflatten` which, if `True`, suppresses the unflattening of the data received over the network.  Instead, the method will be passed FlatData objects.  These can be passed along to other servers without incurring the expense of unflattening and flattening the data.
+- A keyword argument `unflatten` which, if `False`, suppresses the unflattening of the data received over the network.  Instead, the method will be passed FlatData objects.  These can be passed along to other servers without incurring the expense of unflattening and flattening the data.
 
 Here is an example of a `cd` (change directory) command for the registry:
 ```python
@@ -117,14 +117,14 @@ Many servers need to make requests to other servers.  Each server has a 'client'
 
 ```python
     @setting(15, key='s', returns='?')
-    def get_registry_key(self, c, server_name):
+    def get_registry_key(self, c, key):
         p = self.client.registry.packet()
         p.get(key)
-        result = yield p.send()  # Always wait=False
+        result = yield p.send(unflatten=False)  # Always wait=False
         returnValue(result['get'])
 ```
 
-Notice that servers always make asynchronous requests, so we must use yield to get the value of the Deferred.  We then must use returnValue to send the result back, just as if this were an inlineCallbacks method.
+Notice that servers always make asynchronous requests, so we must use yield to get the value of the Deferred.  We then must use returnValue to send the result back, just as if this were an inlineCallbacks method. `unflatten=False` tells pylabrad to not unflatten the data, which will just be returned as a FlatData object.  Since the result of the `get()` call is just sent back on the wire, this avoids unflattning/flattening the data entirely.
 
 
 #### Contexts
