@@ -37,6 +37,7 @@ The `@setting` decorator takes several arguments:
 
 - A keyword argument `returns` which specifies the type tag (or list of possible type tags) of the returned data.
 
+- A keyword argument `unflatten` which, if `True`, suppresses the unflattening of the data received over the network.  Instead, the method will be passed FlatData objects.  These can be passed along to other servers without incurring the expense of unflattening and flattening the data.
 
 Here is an example of a `cd` (change directory) command for the registry:
 ```python
