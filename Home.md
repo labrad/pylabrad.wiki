@@ -20,7 +20,7 @@ We also recommend souping up your python installation with a few other packages 
 
 ## Getting Started
 
-As a first step, look through the basic LabRAD tutorial. This will help you get the LabRAD manager up and running, which you need to do before continuing. Also, make sure you've installed the software above. Then we're ready to go.
+As a first step, look through the basic [LabRAD tutorial](https://github.com/labrad/labrad/wiki/First-time-getting-started-guide). This will help you get the LabRAD manager up and running, which you need to do before continuing. Also, make sure you've installed the software above. Then we're ready to go.
 
 Fire up your python shell, and import the labrad package:
 ```python
